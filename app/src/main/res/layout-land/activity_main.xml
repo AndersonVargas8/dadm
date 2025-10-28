@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingTop="?attr/actionBarSize"
+    android:gravity="center_horizontal"
+    android:padding="16dp">
+
+    <!-- Tablero más pequeño con margen superior -->
+    <com.dadm.tictactoe.BoardView
+        android:id="@+id/board"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_marginRight="24dp"
+        android:layout_marginTop="60dp" />
+
+    <!-- Panel lateral con info y marcador -->
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="60dp">
+
+        <TextView
+            android:id="@+id/information"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="info"
+            android:textSize="20sp"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:id="@+id/scores"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Human: 0  Android: 0  Ties: 0"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+</LinearLayout>
