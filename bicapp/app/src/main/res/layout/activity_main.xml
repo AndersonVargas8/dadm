@@ -1,14 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
+    android:background="#FAFAFA"
     android:padding="16dp">
 
-    <Button
-        android:id="@+id/btnMap"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ver mapa de BIC" />
-</LinearLayout>
+        android:gravity="center_horizontal">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Espacios de las Artes, las Culturas y los Saberes"
+            android:textAppearance="?android:textAppearanceLarge"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="15dp"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Este conjunto de datos presenta información sobre los espacios físicos dedicados al desarrollo, circulación, encuentro, formación, preservación o creación en torno a las artes, las culturas y los saberes en Colombia. Incluye equipamientos culturales como casas de cultura, teatros, bibliotecas, museos, centros culturales, salas de danza, música o salas de cine, así como espacios comunitarios y autogestionados reconocidos por su función cultural.\n\nLa información es consolidada y gestionada por el Sistema Nacional de Información Cultural (SINIC)."
+            android:textSize="16sp"
+            android:lineSpacingExtra="4dp"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/linkDatos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ver conjunto de datos completo"
+            android:textColor="@android:color/holo_blue_dark"
+            android:textStyle="bold"
+            android:paddingBottom="24dp"
+            android:autoLink="web" />
+
+        <Button
+            android:id="@+id/btnAbrir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ver mapa y listado de espacios culturales"
+            android:backgroundTint="@color/purple_500"
+            android:textColor="@android:color/white"
+            android:padding="12dp"
+            android:textStyle="bold"
+            android:elevation="4dp"/>
+    </LinearLayout>
+</ScrollView>
