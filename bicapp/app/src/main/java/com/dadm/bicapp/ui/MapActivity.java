@@ -9,8 +9,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.dadm.bicapp.R;
+import com.dadm.bicapp.model.Bien;
+import com.dadm.bicapp.ui.adapter.BienAdapter;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -25,13 +29,19 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MapActivity extends AppCompatActivity {
 
     private MapView mapView;
+    private RecyclerView recycler;
+    private BienAdapter adapter;
+    private List<Bien> listaBienes = new ArrayList<>();
+
     private static final int REQ_PERMISSIONS = 1001;
 
-    // Nueva URL con tus datos reales
+    // 👉 Tu nueva URL de datos
     private static final String DATA_URL = "https://www.datos.gov.co/resource/te39-v28f.json";
 
     @Override
@@ -41,11 +51,17 @@ public class MapActivity extends AppCompatActivity {
         setContentView(R.layout.activity_map);
 
         mapView = findViewById(R.id.map);
+        recycler = findViewById(R.id.recyclerBienes);
+
+        recycler.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new BienAdapter(listaBienes);
+        recycler.setAdapter(adapter);
+
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
 
         IMapController mapController = mapView.getController();
-        mapController.setZoom(6.0); // vista general de Colombia
+        mapController.setZoom(6.0);
         mapController.setCenter(new GeoPoint(4.7110, -74.0721)); // Bogotá
 
         requestPermissions();
@@ -76,10 +92,10 @@ public class MapActivity extends AppCompatActivity {
         }
     }
 
-    // ✅ AsyncTask que lee el nuevo formato del JSON (array plano)
-    private class LoadBICData extends AsyncTask<Void, Void, JSONArray> {
+    private class LoadBICData extends AsyncTask<Void, Void, List<Bien>> {
         @Override
-        protected JSONArray doInBackground(Void... voids) {
+        protected List<Bien> doInBackground(Void... voids) {
+            List<Bien> lista = new ArrayList<>();
             try {
                 URL url = new URL(DATA_URL);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -89,59 +105,56 @@ public class MapActivity extends AppCompatActivity {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                 StringBuilder json = new StringBuilder();
                 String line;
-                while ((line = reader.readLine()) != null) {
-                    json.append(line);
-                }
+                while ((line = reader.readLine()) != null) json.append(line);
 
-                // ✅ ahora la raíz es un ARRAY, no un objeto
-                return new JSONArray(json.toString());
+                JSONArray array = new JSONArray(json.toString());
+
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject item = array.getJSONObject(i);
+
+                    double lat = item.optDouble("latitud", 0);
+                    double lon = item.optDouble("longitud", 0);
+                    if (lat == 0 || lon == 0) continue;
+
+                    String tipoLugar = item.optString("tipo_lugar", "");
+                    String departamento = item.optString("departamento", "");
+                    String municipio = item.optString("municipio", "");
+                    String nombreLugar = item.optString("nombre_del_lugar", "");
+                    String descripcion = item.optString("descripci_n", "");
+                    String direccion = item.optString("direcci_n_f_sica", "");
+                    String fuente = item.optString("fuente", "");
+
+                    lista.add(new Bien(
+                            tipoLugar, departamento, municipio,
+                            nombreLugar, descripcion, direccion,
+                            lat, lon, fuente
+                    ));
+                }
 
             } catch (Exception e) {
                 e.printStackTrace();
-                return null;
             }
+            return lista;
         }
 
         @Override
-        protected void onPostExecute(JSONArray data) {
-            if (data == null) {
+        protected void onPostExecute(List<Bien> data) {
+            if (data.isEmpty()) {
                 Toast.makeText(MapActivity.this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            try {
-                for (int i = 0; i < data.length(); i++) {
-                    JSONObject item = data.getJSONObject(i);
+            listaBienes = data;
+            adapter.setLista(data);
 
-                    // Extraer valores del JSON (ajustado al formato de tu fuente)
-                    double lat = item.optDouble("latitud", 0);
-                    double lon = item.optDouble("longitud", 0);
-                    String nombre = item.optString("nombre_del_lugar", "Sin nombre");
-                    String municipio = item.optString("municipio", "Sin municipio");
-                    String departamento = item.optString("departamento", "");
-                    String direccion = item.optString("direcci_n_f_sica", "");
-
-                    // Validar coordenadas
-                    if (lat == 0 || lon == 0) continue;
-
-                    Marker marker = new Marker(mapView);
-                    marker.setPosition(new GeoPoint(lat, lon));
-                    marker.setTitle(nombre);
-                    marker.setSubDescription(
-                            municipio + ", " + departamento + "\n" +
-                                    (direccion.isEmpty() ? "" : "📍 " + direccion)
-                    );
-                    marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-                    mapView.getOverlays().add(marker);
-                }
-
-                mapView.invalidate();
-                Toast.makeText(MapActivity.this, "Se cargaron " + data.length() + " puntos", Toast.LENGTH_SHORT).show();
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                Toast.makeText(MapActivity.this, "Error al procesar datos JSON", Toast.LENGTH_SHORT).show();
+            for (Bien bien : data) {
+                Marker marker = new Marker(mapView);
+                marker.setPosition(new GeoPoint(bien.getLatitud(), bien.getLongitud()));
+                marker.setTitle(bien.getNombreLugar());
+                marker.setSubDescription(bien.getMunicipio() + ", " + bien.getDepartamento());
+                mapView.getOverlays().add(marker);
             }
+            mapView.invalidate();
         }
     }
 }
